@@ -1,4 +1,4 @@
-name: Panda das contribuições
+name: Contributions panda
 
 on:
   schedule:
@@ -27,7 +27,7 @@ jobs:
         with:
           node-version: 22
 
-      - name: Buscar contribuições
+      - name: Fetch contributions
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -36,12 +36,12 @@ jobs:
             --jq '[.data.user.contributionsCollection.contributionCalendar.weeks | to_entries[] | .key as $x | .value.contributionDays[] | {x: $x, y: .weekday, date: .date, level: ({"NONE": 0, "FIRST_QUARTILE": 1, "SECOND_QUARTILE": 2, "THIRD_QUARTILE": 3, "FOURTH_QUARTILE": 4}[.contributionLevel])}]' \
             > contributions.json
 
-      - name: Gerar panda
+      - name: Generate panda
         run: |
           node scripts/panda.mjs contributions.json dist
           node scripts/panda-cartoon.mjs dist
 
-      - name: Publicar no branch output
+      - name: Publish to the output branch
         uses: crazy-max/ghaction-github-pages@v4
         with:
           target_branch: output
