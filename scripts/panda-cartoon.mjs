@@ -4,7 +4,7 @@ import path from 'node:path';
 const [dir] = process.argv.slice(2);
 
 if (!dir) {
-  console.error('Uso: node scripts/panda-cartoon.mjs <pasta>');
+  console.error('Usage: node scripts/panda-cartoon.mjs <dir>');
   process.exit(1);
 }
 
@@ -230,7 +230,7 @@ const chew = (from, to, a, b, step = 0.08) => {
 
 const ACTS = [
   {
-    id: 'fareja',
+    id: 'sniff',
     G: 3000,
     minRow: 8,
     layers: {
@@ -282,7 +282,7 @@ const ACTS = [
     },
   },
   {
-    id: 'soneca',
+    id: 'nap',
     G: 7200,
     minRow: 8,
     layers: {
@@ -330,7 +330,7 @@ const ACTS = [
     },
   },
   {
-    id: 'espirro',
+    id: 'sneeze',
     G: 4800,
     minRow: 24,
     layers: {
@@ -393,7 +393,7 @@ const ACTS = [
     },
   },
   {
-    id: 'cambalhota',
+    id: 'somersault',
     G: 3300,
     minRow: 40,
     layers: {
@@ -449,7 +449,7 @@ const ACTS = [
     },
   },
   {
-    id: 'em-pe',
+    id: 'stand-up',
     G: 4400,
     minRow: 40,
     layers: {
@@ -515,7 +515,7 @@ const ACTS = [
     },
   },
   {
-    id: 'bambu',
+    id: 'bamboo',
     G: 6000,
     minRow: 8,
     layers: {
@@ -584,7 +584,7 @@ const ACTS = [
     },
   },
   {
-    id: 'danca',
+    id: 'dance',
     G: 3600,
     minRow: 24,
     layers: {
@@ -634,7 +634,7 @@ const ACTS = [
     },
   },
   {
-    id: 'coceira',
+    id: 'scratch',
     G: 3900,
     minRow: 8,
     layers: {
@@ -683,7 +683,7 @@ const ACTS = [
     },
   },
   {
-    id: 'espreguica',
+    id: 'stretch',
     G: 3700,
     minRow: 8,
     layers: {
@@ -764,8 +764,8 @@ const sparkle = (x, y, t0) => [
   [t0 + 0.26, O(0, x, y - 1.2, 0.4, 135)],
 ];
 
-const SURGE = {
-  id: 'surgir',
+const EMERGE = {
+  id: 'emerge',
   G: 2800,
   layers: {
     'a-surge': [
@@ -916,7 +916,7 @@ function pickStops(K) {
     const pick = holds
       .filter((h) => h.y >= act.minRow && !gaps.some((g) => Math.abs(g.T - h.T) < 3))
       .sort((a, b) => Math.abs(a.T - target) - Math.abs(b.T - target))[0];
-    if (!pick) throw new Error('sem parada para ' + act.id);
+    if (!pick) throw new Error('no stop found for ' + act.id);
     gaps.push({ T: pick.T, G: act.G, act });
   });
   return gaps.sort((a, b) => a.T - b.T);
@@ -1167,7 +1167,7 @@ function build(src, theme) {
       K.get(n).filter((f) => f.p === 0 || f.p >= firstStop.p),
     );
   const names = [...K.keys()];
-  const gaps = [{ T: 0, G: SURGE.G, act: SURGE }, ...pickStops(K)];
+  const gaps = [{ T: 0, G: EMERGE.G, act: EMERGE }, ...pickStops(K)];
   const { D2, mapMs } = insertGaps(K, names, D, gaps);
   css = css
     .replace(/@keyframes [\w-]+\{.*?\}\}/g, '')
@@ -1181,7 +1181,7 @@ function build(src, theme) {
   s = s.replace('</style>', `</style>\n${defs(t)}`);
   const a = s.indexOf('<g class="p-move">'),
     b = s.indexOf('<g class="c ');
-  if (a < 0 || b < a) throw new Error('estrutura do SVG inesperada');
+  if (a < 0 || b < a) throw new Error('unexpected SVG structure');
   const bgTag = s.match(/<rect x="-18" y="-18"[^>]*\/>/);
   const bg = bgTag.index + bgTag[0].length;
   const cols = new Map();
@@ -1198,12 +1198,10 @@ function build(src, theme) {
   return { svg: s, D2 };
 }
 
-for (const [theme, file] of [
-  ['dark', 'panda-dark.svg'],
-  ['light', 'panda.svg'],
-]) {
+for (const file of fs.readdirSync(dir).filter((name) => name.endsWith('.svg'))) {
+  const theme = file.startsWith('panda-dark') ? 'dark' : 'light';
   const target = path.join(dir, file);
   const { svg, D2 } = build(fs.readFileSync(target, 'utf8'), theme);
   fs.writeFileSync(target, svg);
-  console.log(`${file}: ciclo de ${(D2 / 1000).toFixed(1)}s`);
+  console.log(`${file}: ${(D2 / 1000).toFixed(1)}s cycle`);
 }
