@@ -1,8 +1,8 @@
-name: Update languages card
+name: Atualizar card de linguagens
 
 on:
   schedule:
-    - cron: "0 3 * * *"
+    - cron: "0 3 * * *" # todo dia às 00h (Brasília)
   workflow_dispatch:
 
 jobs:
@@ -10,45 +10,26 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    env:
-      DARK_OPTIONS: username=Plovatto&layout=compact&card_width=320&langs_count=6&theme=radical&hide_border=true&border_radius=10
-      LIGHT_OPTIONS: username=Plovatto&layout=compact&card_width=320&langs_count=6&hide_border=true&border_radius=10&bg_color=f6f8fa&title_color=fe428e&text_color=1f2328
     steps:
       - uses: actions/checkout@v6
 
-      - name: English languages card (dark theme)
+      - name: Card de linguagens (tema escuro)
         uses: stats-organization/github-readme-stats-action@v2
         with:
           card: top-langs
-          options: ${{ env.DARK_OPTIONS }}&locale=en
+          options: username=Plovatto&locale=pt-br&layout=compact&card_width=320&langs_count=6&theme=radical&hide_border=true&border_radius=10
           path: profile/top-langs-dark.svg
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: English languages card (light theme)
+      - name: Card de linguagens (tema claro)
         uses: stats-organization/github-readme-stats-action@v2
         with:
           card: top-langs
-          options: ${{ env.LIGHT_OPTIONS }}&locale=en
+          options: username=Plovatto&locale=pt-br&layout=compact&card_width=320&langs_count=6&hide_border=true&border_radius=10&bg_color=f6f8fa&title_color=fe428e&text_color=1f2328
           path: profile/top-langs-light.svg
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Portuguese languages card (dark theme)
-        uses: stats-organization/github-readme-stats-action@v2
-        with:
-          card: top-langs
-          options: ${{ env.DARK_OPTIONS }}&locale=pt-br
-          path: profile/top-langs-dark.pt-BR.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Portuguese languages card (light theme)
-        uses: stats-organization/github-readme-stats-action@v2
-        with:
-          card: top-langs
-          options: ${{ env.LIGHT_OPTIONS }}&locale=pt-br
-          path: profile/top-langs-light.pt-BR.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Commit cards
+      - name: Commit dos cards
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

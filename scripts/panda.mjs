@@ -4,7 +4,7 @@ import path from 'node:path';
 const [input, outDir] = process.argv.slice(2);
 
 if (!input || !outDir) {
-  console.error('Usage: node scripts/panda.mjs <contributions.json> <output-dir>');
+  console.error('Uso: node scripts/panda.mjs <contributions.json> <pasta-de-saida>');
   process.exit(1);
 }
 
@@ -347,13 +347,8 @@ const panda = `
     </g>
   </g>`;
 
-const labels = {
-  '': 'Panda walking across the contribution graph and eating the commits',
-  '.pt-BR': 'Panda caminhando pelo gráfico de contribuições e comendo os commits',
-};
-
 const themes = {
-  panda: {
+  'panda.svg': {
     card: '#f6f8fa',
     empty: '#ebedf0',
     dots: ['#ebedf0', '#9be9a8', '#40c463', '#30a14e', '#216e39'],
@@ -361,7 +356,7 @@ const themes = {
     outline: '#1b1b1f',
     outlineOpacity: 0,
   },
-  'panda-dark': {
+  'panda-dark.svg': {
     card: '#141321',
     empty: '#1d1b2e',
     dots: ['#1d1b2e', '#01311f', '#034525', '#0f6d31', '#00c647'],
@@ -377,7 +372,7 @@ const timeline = ['move', ...Object.keys(REST_STYLE)];
 const legCss = LEGS.map((l) => `.${l}{animation-name:${l}}`).join('');
 fs.mkdirSync(outDir, { recursive: true });
 
-for (const [name, th] of Object.entries(themes)) {
+for (const [file, th] of Object.entries(themes)) {
   const rect = (cls, fill, c) =>
     `<rect${cls} x="${c.x * CELL + m}" y="${c.y * CELL + m}" width="${DOT}" height="${DOT}" rx="2" fill="${fill}"/>`;
   const dots = cells
@@ -398,7 +393,7 @@ for (const [name, th] of Object.entries(themes)) {
         .join(''),
     )
     .join('');
-  const render = (label) => `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${-PADDING} ${-PADDING} ${width} ${height}" role="img" aria-label="${label}">
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${-PADDING} ${-PADDING} ${width} ${height}" role="img" aria-label="Panda caminhando pelo gráfico de contribuições e comendo os commits">
 <style>
 .e,.c,.p-move,.p-face,.p-hop,.p-sit,.p-body,.p-head,.jaw,.glint,.happy,.tail,.heart,.leg{animation-duration:${total.toFixed(2)}ms;animation-iteration-count:infinite;animation-timing-function:linear}
 .c{opacity:0}
@@ -431,9 +426,7 @@ ${panda}
 ${crumbs}
 </svg>
 `;
-  for (const [suffix, label] of Object.entries(labels)) {
-    fs.writeFileSync(path.join(outDir, `${name}${suffix}.svg`), render(label));
-  }
+  fs.writeFileSync(path.join(outDir, file), svg);
 }
 
 if (process.env.PANDA_DEBUG) {
@@ -444,5 +437,5 @@ if (process.env.PANDA_DEBUG) {
 }
 
 console.log(
-  `ok: ${WEEKS} weeks, ${meals.length} commits, ${(total / 1000).toFixed(1)}s cycle, ${width}x${height}`,
+  `ok: ${WEEKS} semanas, ${meals.length} commits, ciclo de ${(total / 1000).toFixed(1)}s, ${width}x${height}`,
 );
